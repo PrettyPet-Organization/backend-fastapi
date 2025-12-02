@@ -11,10 +11,8 @@ from sqlalchemy import URL
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from str2bool import str2bool_exc
 
+from backend_fastapi.adapters.data_access.dao.skill_dao import SkillDAOImpl
 from backend_fastapi.adapters.data_access.dao.user_dao import UserDAOImpl
-from backend_fastapi.adapters.data_access.repositories.skill_repository import (
-    SkillRepositoryImpl,
-)
 from backend_fastapi.adapters.data_access.repositories.user_repository import (
     UserRepositoryImpl,
 )
@@ -24,10 +22,8 @@ from backend_fastapi.adapters.data_access.transaction_manager import (
 from backend_fastapi.adapters.http.v1.user.auth.jwt.service import JWTService
 from backend_fastapi.application.auth.user_login_uc import UserLoginUseCase
 from backend_fastapi.application.auth.user_register_uc import UserRegisterUseCase
+from backend_fastapi.application.ports.dao.skill_dao import SkillDAO
 from backend_fastapi.application.ports.dao.user_dao import UserDAO
-from backend_fastapi.application.ports.repositories.skill_repository import (
-    SkillRepository,
-)
 from backend_fastapi.application.ports.repositories.user_repository import (
     UserRepository,
 )
@@ -44,7 +40,7 @@ class ApplicationProvider(Provider):
 
     user_repository = provide(UserRepositoryImpl, provides=UserRepository)
     user_dao = provide(UserDAOImpl, provides=UserDAO)
-    skill_repository = provide(SkillRepositoryImpl, provides=SkillRepository)
+    skill_dao = provide(SkillDAOImpl, provides=SkillDAO)
     transaction_manager = provide(TransactionManagerImpl, provides=TransactionManager)
     user_register_usecase = provide(UserRegisterUseCase)
     user_login_usecase = provide(UserLoginUseCase)

@@ -4,9 +4,8 @@ from dataclasses import dataclass, field
 from typing import Final, Protocol
 
 from backend_fastapi.application.auth.exceptions.general import UserAlreadyExistsError
-from backend_fastapi.application.ports.repositories.skill_repository import (
-    SkillRepository,
-)
+from backend_fastapi.application.ports.dao.skill_dao import SkillDAO
+from backend_fastapi.application.ports.dao.user_dao import UserDAO
 from backend_fastapi.application.ports.repositories.user_repository import (
     UserRepository,
 )
@@ -78,24 +77,26 @@ class UserRegisterUseCase:
     def __init__(
         self,
         user_repo: UserRepository,
-        skill_repo: SkillRepository,
+        user_dao: UserDAO,
+        skill_dao: SkillDAO,
         transaction_manager: TransactionManager,
     ) -> None:
         self._user_repo = user_repo
-        self._skill_repo = skill_repo
+        self._user_dao = user_dao
+        self._skill_dao = skill_dao
         self._transaction_manager = transaction_manager
 
     async def execute(
         self, register_dto: UserRegisterInputDTO
     ) -> UserRegisterOutputDTO:
         email_vo = UserEmail(register_dto.email)
-        if await self._user_repo.exists_with_email(email_vo):
+        if await self._user_dao.exists_with_email(email_vo):
             msg = f"User with email {email_vo.value} already exists."
             raise UserAlreadyExistsError(msg)
 
         now = dt.datetime.now(dt.UTC)
         user_id = generate_user_id()
-        non_existent_skill_ids = await self._skill_repo.exclude_existent_ids(
+        non_existent_skill_ids = await self._skill_dao.exclude_existent_ids(
             register_dto.main_stack
         )
         if len(non_existent_skill_ids) > 0:

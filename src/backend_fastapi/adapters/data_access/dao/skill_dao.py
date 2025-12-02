@@ -4,13 +4,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_fastapi.adapters.data_access.models.skill.general import SkillORM
-from backend_fastapi.application.ports.repositories.skill_repository import (
-    SkillRepository,
-)
+from backend_fastapi.application.ports.dao.skill_dao import SkillDAO
 from backend_fastapi.domain.entities.skill.types_.id_ import SkillID
 
 
-class SkillRepositoryImpl(SkillRepository):
+class SkillDAOImpl(SkillDAO):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 

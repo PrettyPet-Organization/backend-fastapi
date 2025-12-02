@@ -1,4 +1,3 @@
-from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend_fastapi.adapters.data_access.models.user.general import (
@@ -9,17 +8,11 @@ from backend_fastapi.application.ports.repositories.user_repository import (
     UserRepository,
 )
 from backend_fastapi.domain.entities.user.entity import DomainUser
-from backend_fastapi.domain.entities.user.value_objects.email import UserEmail
 
 
 class UserRepositoryImpl(UserRepository):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
-
-    async def exists_with_email(self, email: UserEmail) -> bool:
-        stmt = select(exists().where(UserORM.email == email.value))
-        result = await self._session.execute(stmt)
-        return result.scalar_one()
 
     def add(self, domain_user: DomainUser) -> None:
         user_orm = UserORM(

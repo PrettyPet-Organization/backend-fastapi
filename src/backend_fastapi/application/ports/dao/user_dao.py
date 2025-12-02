@@ -6,6 +6,7 @@ from backend_fastapi.domain.entities.user.value_objects.email import UserEmail
 
 
 class UserDAO(Protocol):
+    async def exists_with_email(self, email: UserEmail) -> bool: ...
     async def get_id_and_password_by_email(
         self, email: UserEmail
     ) -> tuple[UserID, UserPasswordHash] | None: ...
