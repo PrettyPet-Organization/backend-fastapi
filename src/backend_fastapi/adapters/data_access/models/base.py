@@ -1,8 +1,5 @@
 from sqlalchemy import MetaData
-from sqlalchemy.orm import DeclarativeBase, registry
-
-
-mapper_registry = registry()
+from sqlalchemy.orm import DeclarativeBase
 
 
 metadata_obj = MetaData()
