@@ -48,7 +48,7 @@ docker-reload:
 	sh -c "docker compose down && docker compose up -d" 
 
 docker-reload-build:
-	sh -c "docker compose down && docker compose up -d --build"
+	docker compose up -d --build --force-recreate
 
 docker-down:
 	docker compose down
@@ -59,8 +59,24 @@ docker-logs:
 docker-postgres-logs:
 	docker compose logs -f backend-fastapi-postgres
 
-init-test-database:
-	cd src && uv run -m database_manip.manip_tests.init_tests_db
+docker-makemigration:
+	docker compose exec backend-fastapi \
+	uv run --no-sync alembic -c ./src/backend_fastapi/alembic_migrations/alembic.ini \
+	revision --autogenerate -m "${msg}";
+
+	docker compose exec backend-fastapi \
+	find ./src/backend_fastapi/alembic_migrations/versions -type f -name "*.py" \
+	-exec chmod 666 {} + ;
+
+docker-migrate:
+	docker compose exec backend-fastapi \
+	uv run --no-sync alembic -c ./src/backend_fastapi/alembic_migrations/alembic.ini \
+	upgrade head
+
+docker-downgrade:
+	docker compose exec backend-fastapi \
+	uv run --no-sync alembic -c ./src/backend_fastapi/alembic_migrations/alembic.ini \
+	downgrade -1
 
 run-tests:
 	make init-test-database && uv run pytest .

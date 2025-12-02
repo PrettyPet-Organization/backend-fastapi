@@ -14,7 +14,7 @@
 
 Убедитесь, что у вас установлены:
 - Docker и Docker Compose (рекомендуемый способ)
-- Python 3.13+ (если запускаете без Docker)
+- Python 3.14+ (если запускаете без Docker)
 - Git
 
 ## Быстрый старт (рекомендуемый способ)
@@ -73,9 +73,9 @@ DOTENV_MODE=true uvicorn main:app --reload
 
 ```env
 # Настройки базы данных
-PG_USER_NAME=your_username
-PG_USER_PASSWORD=your_secure_password
-PG_DATABASE_NAME=your_database_name
+POSTGRES_USER=your_username
+POSTGRES_PASSWORD=your_secure_password
+POSTGRES_DB=your_database_name
 
 # Безопасность
 SECRET_KEY=your_very_secret_key_here

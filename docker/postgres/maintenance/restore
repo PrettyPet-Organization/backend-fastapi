@@ -19,27 +19,27 @@ if [[ ! -f "${backup_filename}" ]]; then
     exit 1
 fi
 
-echo "Restoring the '${PG_DATABASE_NAME}' database from the '${backup_filename}' backup..."
+echo "Restoring the '${POSTGRES_DB}' database from the '${backup_filename}' backup..."
 
-if [[ "${PG_USER_NAME}" == "postgres" ]]; then
+if [[ "${POSTGRES_USER}" == "postgres" ]]; then
     echo "Restoring as 'postgres' user is not supported. Assign 'POSTGRES_USER' env with another one and try again."
     exit 1
 fi
 
-export PGHOST="${PG_INTERNAL_HOST}"
-export PGPORT="${PG_INTERNAL_PORT}"
-export PGUSER="${PG_USER_NAME}"
-export PGPASSWORD="${PG_USER_PASSWORD}"
+export PGHOST="${POSTGRES_HOST}"
+export PGPORT="${POSTGRES_INTERNAL_PORT}"
+export PGUSER="${POSTGRES_USER}"
+export PGPASSWORD="${POSTGRES_PASSWORD}"
 
-if psql -lqt | cut -d \| -f 1 | grep -qw "${PG_DATABASE_NAME}"; then
+if psql -lqt | cut -d \| -f 1 | grep -qw "${POSTGRES_DB}"; then
   echo "Dropping the database..."
-  dropdb "${PG_DATABASE_NAME}" --force
+  dropdb "${POSTGRES_DB}" --force
 fi
 
 echo "Creating a new database..."
-createdb --owner="${PG_USER_NAME}" "${PG_DATABASE_NAME}"
+createdb --owner="${POSTGRES_USER}" "${POSTGRES_DB}"
 
 echo "Applying the backup to the new database..."
-pg_restore -j 5 -d "${PG_DATABASE_NAME}" "${backup_filename}"
+pg_restore -j 5 -d "${POSTGRES_DB}" "${backup_filename}"
 
-echo "The '${PG_DATABASE_NAME}' database has been restored from the '${backup_filename}' backup."
+echo "The '${POSTGRES_DB}' database has been restored from the '${backup_filename}' backup."

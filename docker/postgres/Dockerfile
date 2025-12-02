@@ -1,4 +1,4 @@
-FROM postgres:17.5
+FROM postgres:18.1
 
 COPY ./docker/postgres/maintenance /usr/local/bin/maintenance
 RUN set -eux; \
@@ -18,8 +18,4 @@ COPY ./docker/postgres/entrypoint-wrapper.sh /usr/local/bin/
 
 COPY ./docker/postgres/start-cron.sh /usr/local/bin/
 
-# RUN chmod +x /usr/local/bin/entrypoint-wrapper.sh
-
-# RUN chmod +x  /usr/local/bin/start-cron.sh
-
-# ENTRYPOINT ["/usr/local/bin/entrypoint-wrapper.sh"]
+ENTRYPOINT ["/usr/local/bin/entrypoint-wrapper.sh"]

@@ -5,21 +5,17 @@ services:
       dockerfile: ./docker/postgres/Dockerfile
     env_file:
       - .env
-    environment:
-      POSTGRES_DB: ${PG_DATABASE_NAME}
-      POSTGRES_USER: ${PG_USER_NAME}
-      POSTGRES_PASSWORD: ${PG_USER_PASSWORD}
     ports:
-      - "${PG_EXTERNAL_PORT}:${PG_INTERNAL_PORT}"
+      - "${POSTGRES_EXTERNAL_PORT}:${POSTGRES_INTERNAL_PORT}"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./postgres_data:/var/lib/postgresql
       - ./backups:/backups:z
       - ./docker/postgres/entrypoint-wrapper.sh:/usr/local/bin/entrypoint-wrapper.sh
       - ./docker/postgres/start-cron.sh:/usr/local/bin/start-cron.sh
       - ./docker/postgres/after_init:/doceker-entrypoint-initdb.d
     entrypoint: ["sh", "/usr/local/bin/entrypoint-wrapper.sh"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${PG_USER_NAME} -d ${PG_DATABASE_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       retries: 5
       start_period: 30s
@@ -39,12 +35,11 @@ services:
     ports:
       - "8000:8000"
     command:
-      sh -c "make migrate && make init-prod-db && make run"
+      # uv run alembic -c src/alembic.ini upgrade head && uv run --no-sync src/main/run.py
+      uv run --no-sync src/backend_fastapi/main/run.py
     volumes:
-      - ./src:/backend-fastapi/src
-      - ./Makefile:/backend-fastapi/Makefile
-      - ./pyproject.toml:/backend-fastapi/pyproject.toml
-    restart: unless-stopped
+      - ./src/backend_fastapi:/backend-fastapi/src/backend_fastapi
+      - ./logs:/backend-fastapi/logs
 
   smtp-server:
     image: mailhog/mailhog

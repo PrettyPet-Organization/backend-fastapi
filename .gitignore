@@ -196,3 +196,7 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 /backups/
+
+# Security
+jwt-private.pem
+jwt-public.pem
