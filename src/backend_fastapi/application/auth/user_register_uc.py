@@ -93,7 +93,7 @@ class UserRegisterUseCase:
         if await self._user_dao.exists_with_email(email_vo):
             msg = f"User with email {email_vo.value} already exists."
             raise UserAlreadyExistsError(msg)
-        
+
         non_existent_skill_ids = await self._skill_dao.exclude_existent_ids(
             register_dto.main_stack
         )
