@@ -93,9 +93,7 @@ class UserRegisterUseCase:
         if await self._user_dao.exists_with_email(email_vo):
             msg = f"User with email {email_vo.value} already exists."
             raise UserAlreadyExistsError(msg)
-
-        now = dt.datetime.now(dt.UTC)
-        user_id = generate_user_id()
+        
         non_existent_skill_ids = await self._skill_dao.exclude_existent_ids(
             register_dto.main_stack
         )
@@ -103,6 +101,8 @@ class UserRegisterUseCase:
             msg = f"Some skills do not exist: {non_existent_skill_ids}."
             raise SkillDoesNotExistError(msg)
 
+        user_id = generate_user_id()
+        now = dt.datetime.now(dt.UTC)
         new_user = DomainUser(
             id_=user_id,
             email=email_vo,
