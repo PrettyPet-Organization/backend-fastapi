@@ -1,77 +1,65 @@
-.PHONY: \
-install-base \
-install-full \
-typecheck-basedpyright \
-format-code \
-run \
-makemigrations \
-migrate \
-docker-run \
-docker-run-build \
-docker-reload \
-docker-reload-build \
-docker-down \
-docker-logs \
-docker-postgres-logs
+.DEFAULT_GOAL := help
 
-install-base:
-	uv sync --no-dev
+.PHONY: help env up down logs build restart ps \
+        backend-install backend-run backend-lint backend-test \
+        migrate makemigration seed \
+        frontend-install frontend-run frontend-build frontend-typecheck
 
-install-full:
-	uv sync --all-groups
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-22s\033[0m %s\n", $$1, $$2}'
 
-typecheck-basedpyright:
-	uv run --no-sync basedpyright
+env: ## Create .env from template if missing
+	@test -f .env || cp .env.template .env && echo ".env ready"
 
-format-code:
-	uv run --no-sync autoflake .
-	uv run --no-sync ruff check --fix --show-fixes
-	-uv run --no-sync ruff format --diff
-	uv run --no-sync ruff format
-
-run:
-	uv run --no-sync src/main.py
-
-makemigrations:
-	uv run alembic -c src/alembic.ini revision --autogenerate -m "${msg}"
-
-migrate:
-	uv run alembic -c src/alembic.ini upgrade head
-
-docker-run:
-	docker compose up -d
-
-docker-run-build:
+up: env ## Start the whole stack (docker compose)
 	docker compose up -d --build
 
-docker-reload:
-	sh -c "docker compose down && docker compose up -d" 
-
-docker-reload-build:
-	sh -c "docker compose down && docker compose up -d --build"
-
-docker-down:
+down: ## Stop the stack
 	docker compose down
 
-docker-logs:
-	docker compose logs -f backend-fastapi
+logs: ## Tail logs
+	docker compose logs -f --tail=100
 
-docker-postgres-logs:
-	docker compose logs -f backend-fastapi-postgres
+build: ## Build images
+	docker compose build
 
-init-test-database:
-	cd src && uv run -m database_manip.manip_tests.init_tests_db
+restart: down up ## Restart the stack
 
-run-tests:
-	make init-test-database && uv run pytest .
+ps: ## List containers
+	docker compose ps
 
-docker-postgres-create-backup:
-	 docker-compose -f docker-compose.yml --env-file .env exec backend-fastapi-postgres backup
+# ---- Backend ----
+backend-install: ## Install backend deps
+	cd backend && pip install -r requirements.txt
 
-docker-postgres-restore:
-	cp ./restore.sql.gz ./backups
-	docker-compose -f docker-compose.yml --env-file .env exec backend-fastapi-postgres restore restore.sql.gz
-	rm ./backups/restore.sql.gz
+backend-run: ## Run backend dev server
+	cd backend && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
-init-prod-db:
-	cd src && uv run -m database_manip.manip_prod.init_prod_db
+backend-lint: ## Lint & format backend
+	cd backend && ruff check app && ruff format --check app
+
+backend-test: ## Run backend tests
+	cd backend && pytest -q
+
+migrate: ## Apply DB migrations
+	cd backend && alembic upgrade head
+
+makemigration: ## Autogenerate a migration (use m="message")
+	cd backend && alembic revision --autogenerate -m "$(m)"
+
+seed: ## Seed demo data
+	cd backend && python -m app.initial_data && python -m app.seed_demo
+
+# ---- Frontend ----
+frontend-install: ## Install frontend deps
+	cd frontend && npm install
+
+frontend-run: ## Run frontend dev server
+	cd frontend && npm run dev
+
+frontend-build: ## Build frontend for production
+	cd frontend && npm run build
+
+frontend-typecheck: ## Type-check frontend
+	cd frontend && npm run typecheck

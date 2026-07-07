@@ -1,0 +1,12 @@
+Alembic migrations for PrettyPet.
+
+For first-time setup the application creates tables automatically via
+`python -m app.initial_data` (uses SQLAlchemy metadata create_all).
+
+To start using versioned migrations during development:
+
+    make makemigration m="initial schema"
+    make migrate
+
+This will autogenerate a migration from the current models against a running
+database and apply it.
